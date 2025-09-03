@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
-import { Upload, Download, Image as ImageIcon, Zap, Shield, Hash } from 'lucide-react'
+import { Upload, Download, Image as ImageIcon, Zap, Shield } from 'lucide-react'
 
 function App() {
   const [originalImage, setOriginalImage] = useState<string | null>(null)
@@ -171,9 +171,79 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-neo-white font-mono">
+    <div className="min-h-screen bg-neo-white font-mono relative overflow-hidden">
+      {/* Mobile-First Resistance Movement Elements - Mixed Colors */}
+      
+      {/* #WargaJagaWarga - Top left, pink text on green background */}
+      <div className="absolute top-20 left-4 z-10">
+        <div className="bg-hero-green text-brave-pink px-3 py-2 border-4 border-neo-black shadow-brutal font-bold text-sm md:text-base transform -rotate-6 hover:rotate-0 transition-transform duration-300">
+          #WargaJagaWarga
+        </div>
+      </div>
+      
+      {/* 17 + 8 - Top right, green text on pink background */}
+      <div className="absolute top-32 right-4 z-10">
+        <div className="bg-brave-pink text-hero-green px-3 py-2 border-4 border-neo-black shadow-brutal font-bold text-lg md:text-xl transform rotate-8 hover:-rotate-3 transition-transform duration-300">
+          17 + 8
+        </div>
+      </div>
+      
+      {/* 1312 - Bottom left, green text on pink background */}
+      <div className="absolute bottom-32 left-4 z-10">
+        <div className="bg-brave-pink text-hero-green px-4 py-3 border-4 border-neo-black shadow-brutal font-bold text-xl md:text-2xl transform rotate-12 hover:rotate-6 transition-transform duration-300">
+          1312
+        </div>
+      </div>
+
+      {/* Additional mobile-visible elements */}
+      
+      {/* #WargaJagaWarga - Middle right, green text on pink background */}
+      <div className="absolute top-1/2 right-2 z-10 transform -translate-y-1/2">
+        <div className="bg-brave-pink text-hero-green px-2 py-1 border-3 border-neo-black shadow-brutal-sm font-bold text-xs md:text-sm transform -rotate-90 hover:-rotate-45 transition-transform duration-300">
+          #WargaJagaWarga
+        </div>
+      </div>
+
+      {/* 1312 - Bottom right, pink text on green background */}
+      <div className="absolute bottom-20 right-4 z-10">
+        <div className="bg-hero-green text-brave-pink px-3 py-2 border-4 border-neo-black shadow-brutal font-bold text-base md:text-lg transform -rotate-12 hover:rotate-0 transition-transform duration-300">
+          1312
+        </div>
+      </div>
+
+      {/* 17 + 8 - Middle left, pink text on green background */}
+      <div className="absolute top-1/3 left-2 z-10">
+        <div className="bg-hero-green text-brave-pink px-2 py-1 border-3 border-neo-black shadow-brutal-sm font-bold text-sm md:text-base transform rotate-45 hover:rotate-15 transition-transform duration-300">
+          17 + 8
+        </div>
+      </div>
+
+      {/* Desktop additional elements - only visible on larger screens */}
+      <div className="hidden md:block">
+        {/* #WargaJagaWarga - Top center, green text on pink background */}
+        <div className="absolute top-24 left-1/2 transform -translate-x-1/2 z-10">
+          <div className="bg-brave-pink text-hero-green px-4 py-2 border-4 border-neo-black shadow-brutal font-bold text-lg transform rotate-3 hover:-rotate-3 transition-transform duration-300">
+            #WargaJagaWarga
+          </div>
+        </div>
+
+        {/* 17 + 8 - Bottom center, pink text on green background */}
+        <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 z-10">
+          <div className="bg-hero-green text-brave-pink px-3 py-2 border-4 border-neo-black shadow-brutal font-bold text-base transform -rotate-8 hover:rotate-0 transition-transform duration-300">
+            17 + 8
+          </div>
+        </div>
+
+        {/* 1312 - Middle left, green text on pink background */}
+        <div className="absolute top-1/2 left-8 transform -translate-y-1/2 z-10">
+          <div className="bg-brave-pink text-hero-green px-3 py-2 border-4 border-neo-black shadow-brutal font-bold text-lg transform rotate-15 hover:rotate-30 transition-transform duration-300">
+            1312
+          </div>
+        </div>
+      </div>
+
       {/* Header */}
-      <header className="bg-neo-black text-neo-white p-6 border-b-4 border-neo-black">
+      <header className="bg-neo-black text-neo-white p-6 border-b-4 border-neo-black relative z-20">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -184,16 +254,12 @@ function App() {
                 Built in power with ChatAndBuild
               </p>
             </div>
-            <div className="flex items-center gap-2 text-neo-cyan">
-              <Hash className="w-5 h-5" />
-              <span className="font-bold text-sm md:text-base">IndonesiaBebenah</span>
-            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto p-4 md:p-6">
+      <main className="max-w-6xl mx-auto p-4 md:p-6 relative z-20">
         {/* Privacy Notice */}
         <div className="bg-hero-green text-neo-white p-4 mb-8 border-4 border-neo-black shadow-brutal">
           <div className="flex items-start gap-3">
@@ -337,12 +403,8 @@ function App() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-neo-black text-neo-white p-6 mt-12 border-t-4 border-neo-black">
+      <footer className="bg-neo-black text-neo-white p-6 mt-12 border-t-4 border-neo-black relative z-20">
         <div className="max-w-6xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Hash className="w-5 h-5 text-neo-cyan" />
-            <span className="font-bold text-neo-cyan">IndonesiaBebenah</span>
-          </div>
           <p className="text-sm text-gray-300">
             Built with ChatAndBuild • All processing done locally for your privacy
           </p>
