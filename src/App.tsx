@@ -41,7 +41,11 @@ function App() {
       
       const data = imageData.data
       
-      // Proper duotone filter - maps shadows to green, highlights to pink
+      // Define our target colors
+      const heroGreen = { r: 1, g: 169, b: 35 }    // #01A923
+      const bravePink = { r: 228, g: 76, b: 153 }  // #E44C99
+      
+      // Complete color removal with smooth blending and enhanced brightness
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i]
         const g = data[i + 1]
@@ -51,30 +55,60 @@ function App() {
         // Skip transparent pixels
         if (a === 0) continue
         
-        // Calculate luminance using standard formula
-        const luminance = 0.299 * r + 0.587 * g + 0.114 * b
+        // Convert to grayscale first (complete color removal)
+        const gray = Math.round(0.299 * r + 0.587 * g + 0.114 * b)
         
-        // Normalize luminance to 0-1 range
-        const normalizedLuminance = luminance / 255
+        // Normalize grayscale value to 0-1 range
+        let intensity = gray / 255
         
-        // Apply S-curve for better contrast
-        const contrast = normalizedLuminance < 0.5 
-          ? 2 * normalizedLuminance * normalizedLuminance
-          : 1 - 2 * (1 - normalizedLuminance) * (1 - normalizedLuminance)
+        // BRIGHTNESS ENHANCEMENT: Apply gamma correction and boost
+        intensity = Math.pow(intensity, 0.6) // Stronger gamma correction for more brightness
+        intensity = Math.min(1, intensity * 1.5) // Increased brightness boost to 50%
         
-        // Define shadow and highlight colors
-        const shadowColor = { r: 0x01, g: 0xA9, b: 0x23 }  // Hero Green #01A923
-        const highlightColor = { r: 0xE4, g: 0x4C, b: 0x99 }  // Brave Pink #E44C99
+        // BALANCED COLOR DISTRIBUTION: Adjust thresholds for better green visibility
+        let greenWeight, pinkWeight
         
-        // Interpolate between shadow and highlight colors
-        const newR = Math.round(shadowColor.r + (highlightColor.r - shadowColor.r) * contrast)
-        const newG = Math.round(shadowColor.g + (highlightColor.g - shadowColor.g) * contrast)
-        const newB = Math.round(shadowColor.b + (highlightColor.b - shadowColor.b) * contrast)
+        if (intensity < 0.45) {
+          // More Hero Green range for better visibility
+          greenWeight = 1
+          pinkWeight = 0
+        } else if (intensity > 0.75) {
+          // Pure Brave Pink for lightest areas
+          greenWeight = 0
+          pinkWeight = 1
+        } else {
+          // Smooth transition zone (0.45 to 0.75)
+          const transitionRange = 0.75 - 0.45
+          const transitionPosition = (intensity - 0.45) / transitionRange
+          
+          // Smooth S-curve for natural blending
+          const smoothTransition = transitionPosition * transitionPosition * (3 - 2 * transitionPosition)
+          
+          greenWeight = 1 - smoothTransition
+          pinkWeight = smoothTransition
+        }
         
-        // Apply the new colors
-        data[i] = newR     // R
-        data[i + 1] = newG // G
-        data[i + 2] = newB // B
+        // Blend the colors smoothly
+        const blendedR = (heroGreen.r * greenWeight) + (bravePink.r * pinkWeight)
+        const blendedG = (heroGreen.g * greenWeight) + (bravePink.g * pinkWeight)
+        const blendedB = (heroGreen.b * greenWeight) + (bravePink.b * pinkWeight)
+        
+        // ENHANCED INTENSITY APPLICATION: Boost green areas more
+        let finalIntensity = intensity
+        if (greenWeight > 0.5) {
+          // Boost green areas for better visibility
+          finalIntensity = Math.min(1, intensity * 1.2)
+        }
+        
+        // Apply enhanced intensity to maintain lighting with brightness boost
+        const finalR = Math.round(blendedR * finalIntensity)
+        const finalG = Math.round(blendedG * finalIntensity)
+        const finalB = Math.round(blendedB * finalIntensity)
+        
+        // Set the new color values
+        data[i] = finalR
+        data[i + 1] = finalG
+        data[i + 2] = finalB
         // Keep original alpha
       }
       
@@ -227,7 +261,7 @@ function App() {
                     DOWNLOAD IMAGE
                   </span>
                 </button>
-              </div>
+                </div>
             ) : (
               <div className="bg-gray-200 text-neo-black p-6 border-4 border-neo-black shadow-brutal">
                 <h3 className="text-xl font-bold mb-4">PREVIEW AREA</h3>
