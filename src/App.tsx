@@ -41,26 +41,41 @@ function App() {
       
       const data = imageData.data
       
-      // Convert to two-tone using Brave Pink (#44C99) and Hero Green (#01A923)
+      // Proper duotone filter - maps shadows to green, highlights to pink
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i]
         const g = data[i + 1]
         const b = data[i + 2]
+        const a = data[i + 3]
         
-        // Calculate luminance
+        // Skip transparent pixels
+        if (a === 0) continue
+        
+        // Calculate luminance using standard formula
         const luminance = 0.299 * r + 0.587 * g + 0.114 * b
         
-        if (luminance > 128) {
-          // Bright areas -> Brave Pink (#44C99 -> #4444CC99 in RGB)
-          data[i] = 0x44     // R
-          data[i + 1] = 0x4C // G  
-          data[i + 2] = 0x99 // B
-        } else {
-          // Dark areas -> Hero Green (#01A923)
-          data[i] = 0x01     // R
-          data[i + 1] = 0xA9 // G
-          data[i + 2] = 0x23 // B
-        }
+        // Normalize luminance to 0-1 range
+        const normalizedLuminance = luminance / 255
+        
+        // Apply S-curve for better contrast
+        const contrast = normalizedLuminance < 0.5 
+          ? 2 * normalizedLuminance * normalizedLuminance
+          : 1 - 2 * (1 - normalizedLuminance) * (1 - normalizedLuminance)
+        
+        // Define shadow and highlight colors
+        const shadowColor = { r: 0x01, g: 0xA9, b: 0x23 }  // Hero Green #01A923
+        const highlightColor = { r: 0xE4, g: 0x4C, b: 0x99 }  // Brave Pink #E44C99
+        
+        // Interpolate between shadow and highlight colors
+        const newR = Math.round(shadowColor.r + (highlightColor.r - shadowColor.r) * contrast)
+        const newG = Math.round(shadowColor.g + (highlightColor.g - shadowColor.g) * contrast)
+        const newB = Math.round(shadowColor.b + (highlightColor.b - shadowColor.b) * contrast)
+        
+        // Apply the new colors
+        data[i] = newR     // R
+        data[i + 1] = newG // G
+        data[i + 2] = newB // B
+        // Keep original alpha
       }
       
       ctx?.putImageData(imageData, 0, 0)
@@ -115,10 +130,9 @@ function App() {
           <div className="flex items-start gap-3">
             <Shield className="w-6 h-6 mt-1 flex-shrink-0" />
             <div>
-              <h3 className="font-bold text-lg mb-2">100% LOCAL PROCESSING</h3>
+              <h3 className="font-bold text-lg mb-2">100% PEMROSESAN LOKAL</h3>
               <p className="text-sm leading-relaxed">
-                All image processing happens directly in your browser. No data or photos are sent to any server. 
-                Your privacy is completely protected.
+                Semua pemrosesan gambar dilakukan langsung di browsermu (lokal). Tidak ada data atau foto yang dikirim ke server mana pun. Privasimu sepenuhnya terlindungi.
               </p>
             </div>
           </div>
@@ -234,7 +248,7 @@ function App() {
                   <div className="w-8 h-8 bg-brave-pink border-2 border-neo-black"></div>
                   <div>
                     <p className="font-bold">BRAVE PINK</p>
-                    <p className="text-sm text-gray-600">#44C99</p>
+                    <p className="text-sm text-gray-600">#E44C99</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">

@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        'brave-pink': '#44C99',
+        'brave-pink': '#E44C99',
         'hero-green': '#01A923',
         'neo-black': '#000000',
         'neo-white': '#FFFFFF',
