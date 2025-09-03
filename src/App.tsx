@@ -123,12 +123,47 @@ function App() {
   }, [originalImage])
 
   const downloadImage = useCallback(() => {
-    if (!processedImage) return
+    if (!processedImage) {
+      console.error('No processed image available for download')
+      return
+    }
     
-    const link = document.createElement('a')
-    link.download = 'brave-pink-hero-green-filtered.png'
-    link.href = processedImage
-    link.click()
+    try {
+      // Create a temporary link element
+      const link = document.createElement('a')
+      
+      // Set the download filename with timestamp to avoid conflicts
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
+      link.download = `brave-pink-hero-green-${timestamp}.png`
+      
+      // Set the href to the processed image data URL
+      link.href = processedImage
+      
+      // Add to DOM temporarily (required for Firefox)
+      document.body.appendChild(link)
+      
+      // Trigger the download
+      link.click()
+      
+      // Clean up - remove the link from DOM
+      document.body.removeChild(link)
+      
+      console.log('Download initiated successfully')
+    } catch (error) {
+      console.error('Download failed:', error)
+      
+      // Fallback: Open image in new tab if download fails
+      try {
+        const newWindow = window.open()
+        if (newWindow) {
+          newWindow.document.write(`<img src="${processedImage}" alt="Filtered Image" style="max-width: 100%; height: auto;" />`)
+          newWindow.document.title = 'Brave Pink Hero Green - Right-click to save'
+        }
+      } catch (fallbackError) {
+        console.error('Fallback also failed:', fallbackError)
+        alert('Download failed. Please try again or right-click the image to save.')
+      }
+    }
   }, [processedImage])
 
   const triggerFileInput = () => {
